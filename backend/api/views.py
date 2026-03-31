@@ -115,13 +115,21 @@ def get_all_waiting_tickets_count():
     c3 = Counter3Ticket.objects.filter(status='waiting').count()
     return c1 + c2 + c3
 
-def get_total_daily_tickets_count():
-    """ Sums up all tickets across the 3 tables that were created today """
+def get_next_ticket_number():
+    """ Safely calculates the next sequential ticket number for today by finding the highest assigned num """
     today = timezone.now().date()
-    c1 = Counter1Ticket.objects.filter(created_at__date=today).count()
-    c2 = Counter2Ticket.objects.filter(created_at__date=today).count()
-    c3 = Counter3Ticket.objects.filter(created_at__date=today).count()
-    return c1 + c2 + c3
+    max_num = 0
+    for Model in [Counter1Ticket, Counter2Ticket, Counter3Ticket]:
+        # String ordering works perfectly for zero-padded formats like "A-001", "A-002"
+        last_ticket = Model.objects.filter(created_at__date=today).order_by('-number').first()
+        if last_ticket and last_ticket.number.startswith('A-'):
+            try:
+                num = int(last_ticket.number.split('-')[1])
+                if num > max_num:
+                    max_num = num
+            except (ValueError, IndexError):
+                pass
+    return f"A-{max_num + 1:03d}"
 
 @api_view(['POST'])
 def generate_ticket(request):
@@ -132,8 +140,7 @@ def generate_ticket(request):
     email = request.data.get('email', '')
     face_data = request.data.get('face_data', '')
     
-    today_count = get_total_daily_tickets_count()
-    new_number = f"A-{today_count + 1:03d}"
+    new_number = get_next_ticket_number()
     
     counters = Counter.objects.filter(is_active=True)
     best_counter = None
@@ -204,8 +211,7 @@ def batch_generate_tickets(request):
     generated_tickets = []
     
     for _ in range(count):
-        today_total = get_total_daily_tickets_count()
-        new_number = f"A-{today_total + 1:03d}"
+        new_number = get_next_ticket_number()
         
         # Immediate algorithmic evaluation
         counters = Counter.objects.filter(is_active=True)
