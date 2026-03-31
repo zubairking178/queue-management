@@ -1,0 +1,5 @@
+Django>=5.2.12
+djangorestframework>=3.14
+django-cors-headers>=4.0
+python-dotenv>=1.0
+twilio>=8.10.0

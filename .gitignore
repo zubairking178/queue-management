@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+env/
+.venv/
+
+# Environment variables (sensitive!)
+.env
+
+# Database files
+*.sqlite3
+*.db
+
+# Node.js
+node_modules/
+dist/
+build/
+.npm
+.eslintcache
+
+# Large model files
+*.pt
+*.pth
+*.weights
+
+# Tooling / IDE
+.gemini/
+.idea/
+.vscode/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
