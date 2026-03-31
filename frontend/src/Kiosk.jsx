@@ -168,15 +168,17 @@ const Kiosk = () => {
     e.preventDefault();
     setFormError('');
     
-    // Validate at least one contact method
-    if (!contactDetails.phone && !contactDetails.email) {
-      setFormError('Please provide either a phone number or email address');
-      return;
-    }
-    
-    // Generate tickets with collected contact details
+    // Generate tickets — contact details are optional (used only for notifications)
     await generateTicketsWithDetails(pendingDeltaCount);
     setShowPostScanForm(false);
+    setContactDetails({ name: '', phone: '', email: '' });
+  };
+
+  const handleSkipForm = async () => {
+    setFormError('');
+    setShowPostScanForm(false);
+    // Generate ticket anonymously without contact details
+    await generateTicketsWithDetails(pendingDeltaCount);
     setContactDetails({ name: '', phone: '', email: '' });
   };
 
@@ -532,14 +534,24 @@ const Kiosk = () => {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-black font-black text-lg rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3 mt-8"
+                  className="w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-black font-black text-lg rounded-xl transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-3 mt-6"
                 >
                   <CheckCircle2 size={24} />
                   <span>Issue Ticket</span>
                 </button>
 
-                <p className="text-center text-xs text-slate-500 mt-4">
-                  At least Phone or Email required for notifications
+                {/* Skip Button */}
+                <button
+                  type="button"
+                  onClick={handleSkipForm}
+                  className="w-full px-6 py-3 bg-slate-700/50 hover:bg-slate-600/60 border border-slate-600 hover:border-slate-500 text-slate-300 hover:text-white font-bold text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
+                >
+                  <ArrowRight size={18} />
+                  <span>Skip & Get Ticket (No Notifications)</span>
+                </button>
+
+                <p className="text-center text-xs text-slate-500 mt-2">
+                  Provide phone or email to receive SMS/Email ticket notifications
                 </p>
               </form>
             </div>
